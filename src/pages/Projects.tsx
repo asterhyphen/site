@@ -32,11 +32,12 @@ export default function Projects() {
             start: "top 82%",
             toggleActions: "play none none reverse",
           },
-          y: 24,
+          y: 20,
           opacity: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power3.out",
+          duration: 0.5,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
         });
       });
     }, containerRef);

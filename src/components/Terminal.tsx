@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { intro, about, socials } from "../data/content";
 import Icon from "../assets/Icon.png";
-import HeroScene from "./HeroScene";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -28,7 +28,7 @@ export default function Terminal() {
     const ctx = gsap.context(() => {
       if (heroTextRef.current) {
         gsap.from(heroTextRef.current, {
-          y: 28,
+          y: 32,
           opacity: 0,
           duration: 0.85,
           ease: "power3.out",
@@ -58,36 +58,41 @@ export default function Terminal() {
 
   return (
     <div ref={containerRef} className="home-page-container">
-      {/* Hero Section: Asymmetric Split */}
-      <section className="hero-section">
-        <div className="hero-grid">
-          <div className="hero-text-column">
-            <div className="hero-profile-row">
-              <div className="profile-frame">
-                <img
-                  src={Icon}
-                  alt="Ahmed's Profile"
-                  className="profile-pic"
-                  loading="eager"
-                />
-              </div>
-              <span className="profile-tag" aria-hidden="true">Ahmed Siddiqua</span>
+      {/* Hero Section: Editorial Bold Centerpiece */}
+      <section className="hero-section hero-section-editorial">
+        <div className="hero-editorial-wrapper">
+          <div className="hero-profile-row">
+            <div className="profile-frame">
+              <img
+                src={Icon}
+                alt="Ahmed's Profile"
+                className="profile-pic"
+                loading="eager"
+              />
             </div>
-
-            <div className="hero-title-group">
-              <h1 ref={heroTextRef} className="hero-title">
-                Hey, I'm <span className="hero-name-wrap">Ahmed!<span className="prompt" aria-hidden="true">&nbsp;_</span></span>
-              </h1>
-              <p className="hero-subtitle">
-                {intro.map((i) => i.text).join(" ")}
-              </p>
+            <div className="profile-info-block">
+              <span className="profile-name">Ahmed Siddiqua</span>
             </div>
           </div>
 
-          <div className="hero-visual-column">
-            <div className="hero-3d-stage">
-              <HeroScene />
-            </div>
+          <div className="hero-title-group">
+            <h1 ref={heroTextRef} className="hero-title">
+              Hey, I'm <span className="hero-name-wrap">Ahmed<span className="prompt" aria-hidden="true">&nbsp;_</span></span>
+            </h1>
+            <p className="hero-subtitle">
+              {intro.map((i) => i.text).join(" ")}
+            </p>
+          </div>
+
+          <div className="hero-actions-row">
+            <Link to="/projects" className="hero-action-btn primary-action">
+              <span>View Projects</span>
+              <span className="action-arrow" aria-hidden="true">↗</span>
+            </Link>
+            <a href="#connect" className="hero-action-btn secondary-action">
+              <span>Get in Touch</span>
+              <span className="action-arrow" aria-hidden="true">↓</span>
+            </a>
           </div>
         </div>
       </section>
@@ -114,7 +119,7 @@ export default function Terminal() {
       </section>
 
       {/* Socials / Connect Section */}
-      <section className="socials-section">
+      <section id="connect" className="socials-section">
         <div className="section-header">
           <div className="section-eyebrow" aria-hidden="true">[02] Network</div>
           <h2 className="section-title">Connect</h2>
