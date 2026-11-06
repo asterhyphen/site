@@ -76,7 +76,7 @@ export default function Terminal() {
 
             <div className="hero-title-group">
               <h1 ref={heroTextRef} className="hero-title">
-                Hey, I'm Ahmed! <span className="prompt" aria-hidden="true">_</span>
+                Hey, I'm <span className="hero-name-wrap">Ahmed!<span className="prompt" aria-hidden="true">&nbsp;_</span></span>
               </h1>
               <p className="hero-subtitle">
                 {intro.map((i) => i.text).join(" ")}
