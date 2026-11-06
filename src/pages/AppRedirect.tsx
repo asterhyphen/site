@@ -42,10 +42,10 @@ export default function AppRedirect() {
     return (
       <div className="redirect-page-container">
         <div className="redirect-card">
-          <div className="section-eyebrow" aria-hidden="true">NAVIGATING // EXTERNAL</div>
+          <div className="section-eyebrow" aria-hidden="true">[External Link]</div>
           <h1 className="hero-title">Redirecting...</h1>
           <p className="redirect-desc">Taking you to {targetUrl}</p>
-          <a href={targetUrl} className="luxury-btn" data-cursor-hover>
+          <a href={targetUrl} className="luxury-btn">
             <span>Open link manually</span>
             <span className="btn-arrow" aria-hidden="true">↗</span>
           </a>
@@ -57,10 +57,10 @@ export default function AppRedirect() {
   return (
     <div className="redirect-page-container">
       <div className="redirect-card">
-        <div className="section-eyebrow" aria-hidden="true">ERROR // INVALID ROUTE</div>
+        <div className="section-eyebrow" aria-hidden="true">[Error]</div>
         <h1 className="hero-title">App Link Not Found</h1>
         <p className="redirect-desc">No redirect file matched this app link.</p>
-        <Link to="/" className="luxury-btn" data-cursor-hover>
+        <Link to="/" className="luxury-btn">
           <span>Go back to home</span>
           <span className="btn-arrow" aria-hidden="true">→</span>
         </Link>

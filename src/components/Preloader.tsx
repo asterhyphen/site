@@ -6,7 +6,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Respect prefers-reduced-motion
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onComplete();
       setIsDismissed(true);
@@ -20,8 +19,8 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         onComplete: () => {
           gsap.to(containerRef.current, {
             yPercent: -100,
-            duration: 0.8,
-            ease: "power4.inOut",
+            duration: 0.7,
+            ease: "power3.inOut",
             onComplete: () => {
               setIsDismissed(true);
               onComplete();
@@ -31,55 +30,45 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
       });
 
       // Initial state
-      gsap.set(".symbol-glyph", { opacity: 0, scale: 0 });
-      gsap.set(".complete-brandmark", { opacity: 0, scale: 0.8 });
+      gsap.set(".symbol-glyph", { opacity: 0, scale: 0.6, y: 10 });
+      gsap.set(".complete-brandmark", { opacity: 0, scale: 0.95 });
 
-      // 1. Individual glyph entrances
+      // Staggered emergence of * . -
       tl.to(".star-glyph", {
         opacity: 1,
         scale: 1,
-        rotation: 360,
-        duration: 0.5,
-        ease: "back.out(2)",
+        y: 0,
+        rotation: 180,
+        duration: 0.35,
+        ease: "power2.out",
       })
         .to(
           ".dot-glyph",
           {
             opacity: 1,
             scale: 1,
-            y: -10,
-            duration: 0.4,
-            ease: "back.out(2)",
-            yoyo: true,
-            repeat: 1,
+            y: 0,
+            duration: 0.3,
+            ease: "power2.out",
           },
-          "-=0.2"
+          "-=0.15"
         )
         .to(
           ".dash-glyph",
           {
             opacity: 1,
             scale: 1,
-            scaleX: 1.2,
-            duration: 0.4,
-            ease: "power3.out",
+            y: 0,
+            duration: 0.3,
+            ease: "power2.out",
           },
-          "-=0.2"
+          "-=0.15"
         );
 
-      // 2. Orbital spin / dynamic circular motion
-      tl.to(".symbol-orbit-container", {
-        rotation: 360,
-        scale: 1.1,
-        duration: 0.7,
-        ease: "power2.inOut",
-      });
-
-      // 3. Morph/snap into the full, crisp, entire "*.-" display mark
+      // Snap cleanly into the full crisp brandmark
       tl.to(".symbol-orbit-container", {
         opacity: 0,
-        scale: 0.6,
-        duration: 0.25,
+        duration: 0.2,
         ease: "power2.in",
       })
         .to(
@@ -87,20 +76,14 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
           {
             opacity: 1,
             scale: 1,
-            duration: 0.45,
-            ease: "back.out(1.8)",
+            duration: 0.35,
+            ease: "power2.out",
           },
           "-=0.1"
         )
-        // 4. Highlight pulse & pause to let the full "*.-" be admired
+        // Brief deliberate pause to read *.-
         .to(".complete-brandmark", {
-          textShadow: "0 0 35px rgba(200, 147, 90, 0.9)",
-          color: "#f2e9df",
-          duration: 0.4,
-          ease: "power2.out",
-        })
-        .to(".complete-brandmark", {
-          duration: 0.3, // Brief pause
+          duration: 0.35,
         });
 
       const handleSkip = () => {
@@ -128,14 +111,12 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
       className="preloader-overlay"
     >
       <div className="preloader-symbol-stage">
-        {/* Orbital animation phase */}
         <div className="symbol-orbit-container">
           <span className="symbol-glyph star-glyph">*</span>
           <span className="symbol-glyph dot-glyph">.</span>
           <span className="symbol-glyph dash-glyph">-</span>
         </div>
 
-        {/* Final complete *.- display mark */}
         <div className="complete-brandmark">
           *.-
         </div>

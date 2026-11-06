@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Preloader from "./Preloader";
-import CustomCursor from "./CustomCursor";
 
 export default function Layout({ children }: { children: ReactNode }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -29,11 +28,6 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <Preloader onComplete={() => setHasLoaded(true)} />
-      <CustomCursor />
-      
-      {/* Background ambient lighting and noise */}
-      <div aria-hidden="true" className="noise-overlay" />
-      <div aria-hidden="true" className="ambient-glow" />
 
       {/* Header */}
       <header className="site-header">
@@ -87,7 +81,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               className={`menu-nav-link ${location.pathname === "/" ? "active" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
-              <span className="menu-num" aria-hidden="true">01</span>
+              <span className="menu-num" aria-hidden="true">[01]</span>
               <span className="menu-text">Home</span>
             </Link>
             <Link
@@ -95,7 +89,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               className={`menu-nav-link ${location.pathname === "/projects" ? "active" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
-              <span className="menu-num" aria-hidden="true">02</span>
+              <span className="menu-num" aria-hidden="true">[02]</span>
               <span className="menu-text">Projects</span>
             </Link>
           </div>

@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { intro, about, socials } from "../data/content";
 import Icon from "../assets/Icon.png";
 import HeroScene from "./HeroScene";
-import Marquee from "./Marquee";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -27,30 +26,28 @@ export default function Terminal() {
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // Hero headline entrance
       if (heroTextRef.current) {
         gsap.from(heroTextRef.current, {
-          y: 40,
+          y: 28,
           opacity: 0,
-          duration: 1.0,
+          duration: 0.85,
           ease: "power3.out",
           delay: 0.1,
         });
       }
 
-      // About editorial text lines scroll reveal
       const aboutLines = gsap.utils.toArray<HTMLElement>(".about-narrative-line");
       if (aboutLines.length > 0) {
         gsap.from(aboutLines, {
           scrollTrigger: {
             trigger: aboutSectionRef.current,
-            start: "top 75%",
+            start: "top 78%",
             toggleActions: "play none none reverse",
           },
-          y: 30,
+          y: 24,
           opacity: 0,
-          duration: 0.8,
-          stagger: 0.18,
+          duration: 0.7,
+          stagger: 0.14,
           ease: "power3.out",
         });
       }
@@ -61,49 +58,46 @@ export default function Terminal() {
 
   return (
     <div ref={containerRef} className="home-page-container">
-      {/* Hero Section */}
+      {/* Hero Section: Asymmetric Split */}
       <section className="hero-section">
-        <HeroScene />
+        <div className="hero-grid">
+          <div className="hero-text-column">
+            <div className="hero-profile-row">
+              <div className="profile-frame">
+                <img
+                  src={Icon}
+                  alt="Ahmed's Profile"
+                  className="profile-pic"
+                  loading="eager"
+                />
+              </div>
+              <span className="profile-tag" aria-hidden="true">Ahmed Siddiqua</span>
+            </div>
 
-        <div className="hero-content-wrapper">
-
-          <div className="hero-profile-container">
-            <div className="profile-frame">
-              <img
-                src={Icon}
-                alt="Ahmed's Profile"
-                className="profile-pic"
-                loading="eager"
-              />
-              <div className="profile-frame-border" aria-hidden="true" />
+            <div className="hero-title-group">
+              <h1 ref={heroTextRef} className="hero-title">
+                Hey, I'm Ahmed! <span className="prompt" aria-hidden="true">_</span>
+              </h1>
+              <p className="hero-subtitle">
+                {intro.map((i) => i.text).join(" ")}
+              </p>
             </div>
           </div>
 
-          <div className="hero-title-group">
-            <h1 ref={heroTextRef} className="hero-title">
-              Hey, I'm Ahmed! <span className="prompt" aria-hidden="true">_</span>
-            </h1>
-            <h2 className="hero-subtitle">
-              {intro.map((i) => i.text).join(" ")}
-            </h2>
-          </div>
-
-          <div className="hero-scroll-prompt" aria-hidden="true">
-            <span className="scroll-arrow">↓</span>
-            <span className="scroll-label">SCROLL TO EXPLORE</span>
+          <div className="hero-visual-column">
+            <div className="hero-3d-stage">
+              <HeroScene />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Decorative Marquee strip */}
-      <Marquee text="AVID CAFFEINE CONSUMER • CARPE DIEM • MEMENTO MORI • DPS HAS MY HEART •" />
-
-      {/* About Section - Seamless Editorial Narrative */}
+      {/* About Section */}
       <section ref={aboutSectionRef} className="about-section">
         <div className="about-editorial-container">
           <div className="section-header">
-            <div className="section-eyebrow" aria-hidden="true">01 // INFORMATION</div>
-            <h3 className="section-title">About Me</h3>
+            <div className="section-eyebrow" aria-hidden="true">[01] Information</div>
+            <h2 className="section-title">About Me</h2>
           </div>
 
           <div className="about-narrative-flow">
@@ -122,8 +116,8 @@ export default function Terminal() {
       {/* Socials / Connect Section */}
       <section className="socials-section">
         <div className="section-header">
-          <div className="section-eyebrow" aria-hidden="true">02 // NETWORK</div>
-          <h3 className="section-title">Connect</h3>
+          <div className="section-eyebrow" aria-hidden="true">[02] Network</div>
+          <h2 className="section-title">Connect</h2>
         </div>
 
         <div className="social-links-grid">
@@ -134,13 +128,11 @@ export default function Terminal() {
               target={s.icon === "email" ? undefined : "_blank"}
               rel={s.icon === "email" ? undefined : "noopener noreferrer"}
               className="social-card-btn"
-              data-cursor-hover
             >
               <div className="social-card-inner">
                 <span className="social-label">{s.label}</span>
                 <span className="social-arrow" aria-hidden="true">↗</span>
               </div>
-              <div className="social-glow" aria-hidden="true" />
             </a>
           ))}
         </div>
