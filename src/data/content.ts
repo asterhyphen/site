@@ -22,7 +22,7 @@ export type ProjectItem = LinkItem & {
 };
 
 export const intro = [
-  { text: "Professional Pani Puri Enjoyer" },
+  { text: "Professional pani puri enjoyer, coffee enthusiast and doomscroller." },
 ];
 
 export const about = [

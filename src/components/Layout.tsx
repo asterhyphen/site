@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Preloader from "./Preloader";
+import SpiralBackground from "./SpiralBackground";
 
 export default function Layout({ children }: { children: ReactNode }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -27,6 +28,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell">
+      <SpiralBackground />
       <Preloader onComplete={() => setHasLoaded(true)} />
 
       {/* Header */}
