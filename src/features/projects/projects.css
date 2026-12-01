@@ -47,13 +47,6 @@
   margin-bottom: 24px;
 }
 
-.project-group-index {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--accent);
-  letter-spacing: 0.05em;
-}
-
 .project-group-line {
   flex: 1;
   height: 1px;

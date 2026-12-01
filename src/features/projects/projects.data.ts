@@ -5,6 +5,7 @@ import migraineIcon from "../../assets/icons/Migraine Tracker.svg";
 import adhkarIcon from "../../assets/icons/Adhkar.svg";
 import fileIcon from "../../assets/icons/File Sorter.svg";
 import facultyIcon from "../../assets/icons/Faculty Availability Checker.svg";
+import calmoraIcon from "../../assets/icons/Calmora.svg";
 
 export type ProjectCategory = "websites-apps" | "tools" | "college-projects";
 
@@ -28,48 +29,55 @@ export const projects: ProjectItem[] = [
     href: "https://adhkar.asterhyphen.xyz/",
     category: "websites-apps",
     icon: adhkarIcon,
-    description: "Add to home screen and recite your adhkars with ease. The site switches between morning adhkars, evening adhkars and sleep adhkars automatically according to the time of the day.",
+    description: "Recite daily adhkars right from your home screen, automatically switching between morning, evening, and sleep modes.",
   },
   {
     label: "File Sorter According to Date",
     href: "https://github.com/asterhyphen/sort",
     category: "tools",
     icon: fileIcon,
-    description: "Sort and rename files in a folder according to date of creation.",
+    description: "Sort and rename files in any directory automatically by their creation date.",
   },
   {
     label: "Hisaab",
     href: "https://github.com/asterhyphen/hisaab",
     category: "websites-apps",
     icon: hisaabIcon,
-    description: "Easy to use expense tracker to manage from whom you are supposed to take or give money. Also shows statistics and detailed insights and analytics.",
+    description: "Track shared expenses, money owed or due, and view detailed spending breakdowns.",
   },
   {
     label: "In-Campus Queue System",
     href: "https://github.com/asterhyphen/campus-queue-priority",
     category: "college-projects",
     icon: icqsIcon,
-    description: "Manage different queues and assign different roles to different email IDs. Also manage priority.",
+    description: "Manage multi-role campus queues with email-based permissions and priority routing.",
   },
   {
     label: "Geo-Tag Camera",
     href: "https://github.com/asterhyphen/geotag-camera",
     category: "websites-apps",
     icon: geocamIcon,
-    description: "Click geotag pictures and add frames or filters without being interrupted by any ads.",
+    description: "Capture geotagged photos with custom frames and filters, completely ad-free.",
   },
   {
     label: "Migraine Tracker",
     href: "https://github.com/asterhyphen/migraine-tracker",
     category: "websites-apps",
     icon: migraineIcon,
-    description: "Track your migraines and triggers. Also shows statistics and detailed insights and analytics.",
+    description: "Log migraines and triggers alongside clear visual patterns and analytics.",
   },
   {
     label: "Faculty Availability Checker",
     href: "https://github.com/asterhyphen/faculty-availability",
     category: "college-projects",
     icon: facultyIcon,
-    description: "Login using your USN and verify if the faculties of your department are available or not.",
+    description: "Verify real-time department faculty availability using your student USN login.",
+  },
+  {
+    label: "Calmora",
+    href: "https://github.com/asterhyphen/psychology-assist/",
+    category: "college-projects",
+    icon: calmoraIcon,
+    description: "Psychology assistance platform offering guided mental wellness support and check-ins.",
   },
 ];

@@ -44,15 +44,15 @@ export default function ProjectsPage() {
   return (
     <div ref={containerRef} className="projects-page-container">
       <section className="projects-hero-header">
-        <div className="section-eyebrow" aria-hidden="true">[Archive]</div>
+        <div className="section-eyebrow" aria-hidden="true">[Batcave]</div>
         <h1 className="projects-page-title">My Projects</h1>
         <p className="projects-hero-subtitle" aria-hidden="true">
-          Selected works spanning web applications, developer utilities, and academic systems.
+          A collection of apps, developer utilities, and college builds.
         </p>
       </section>
 
       <div className="projects-content-wrapper">
-        {projectGroups.map((group, groupIdx) => {
+        {projectGroups.map((group) => {
           const items = projects.filter((project) => project.category === group.key);
           if (!items.length) return null;
 
@@ -62,7 +62,6 @@ export default function ProjectsPage() {
               className={`project-group-section project-group-${group.key}`}
             >
               <div className="project-group-header">
-                <span className="project-group-index" aria-hidden="true">[0{groupIdx + 1}]</span>
                 <h2 className="section-title">{group.title}</h2>
                 <div className="project-group-line" aria-hidden="true" />
               </div>
