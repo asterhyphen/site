@@ -1,20 +1,15 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { intro, about, socials } from "../data/content";
-import Icon from "../assets/Icon.png";
+import { intro, about, socials } from "./home.data";
+import { decodeEntities } from "../../shared/utils/entities";
+import Icon from "../../assets/Icon.png";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import "./home.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-function decodeEntities(value: string) {
-  return value
-    .replace(/&#58;/g, ":")
-    .replace(/&#64;/g, "@")
-    .replace(/&#46;/g, ".");
-}
-
-export default function Terminal() {
+export default function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const heroTextRef = useRef<HTMLHeadingElement>(null);
   const aboutSectionRef = useRef<HTMLDivElement>(null);
@@ -58,7 +53,6 @@ export default function Terminal() {
 
   return (
     <div ref={containerRef} className="home-page-container">
-      {/* Hero Section: Editorial Bold Centerpiece */}
       <section className="hero-section hero-section-editorial">
         <div className="hero-editorial-wrapper">
           <div className="hero-profile-row">
@@ -97,7 +91,6 @@ export default function Terminal() {
         </div>
       </section>
 
-      {/* About Section */}
       <section ref={aboutSectionRef} className="about-section">
         <div className="about-editorial-container">
           <div className="section-header">
@@ -118,7 +111,6 @@ export default function Terminal() {
         </div>
       </section>
 
-      {/* Socials / Connect Section */}
       <section id="connect" className="socials-section">
         <div className="section-header">
           <div className="section-eyebrow" aria-hidden="true">[02] Network</div>

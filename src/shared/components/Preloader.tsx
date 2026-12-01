@@ -2,13 +2,14 @@ import { useEffect, useState, useRef } from "react";
 import gsap from "gsap";
 
 export default function Preloader({ onComplete }: { onComplete: () => void }) {
-  const [isDismissed, setIsDismissed] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isDismissed) {
       onComplete();
-      setIsDismissed(true);
       return;
     }
 
@@ -29,7 +30,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         },
       });
 
-      // Initial orbital positions: swooping in from around
       gsap.set(".preloader-glyph-star", {
         opacity: 0,
         x: -90,
@@ -62,7 +62,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         xPercent: -150,
       });
 
-      // 1. Asterisk (*) sweeps in on an orbital curve, spinning into position
       tl.to(
         ".preloader-glyph-star",
         {
@@ -77,7 +76,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         0.08
       );
 
-      // 2. Period (.) loops up from the bottom with a buoyant snap
       tl.to(
         ".preloader-glyph-dot",
         {
@@ -91,7 +89,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         0.24
       );
 
-      // 3. Dash (-) swoops in from the right, rotating flat into line
       tl.to(
         ".preloader-glyph-dash",
         {
@@ -106,7 +103,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         0.38
       );
 
-      // 4. All 3 elements magnetically snap together into the unified *.- lockup
       tl.to(
         ".preloader-orbital-stage",
         {
@@ -127,7 +123,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         0.78
       );
 
-      // 5. Crisp light gleam sweeps across the unified *.-
       tl.to(
         ".preloader-gleam-line",
         {
@@ -138,7 +133,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         0.88
       );
 
-      // 6. Deliberate brief hold to clearly read *.- before curtain lift
       tl.to({}, { duration: 0.32 });
 
       const handleSkip = () => {
@@ -155,7 +149,7 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
     }, containerRef);
 
     return () => ctx.revert();
-  }, [onComplete]);
+  }, [isDismissed, onComplete]);
 
   if (isDismissed) return null;
 
@@ -167,14 +161,12 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
       role="status"
     >
       <div className="preloader-stage-center">
-        {/* Orbital entrance layer: coming round individually */}
         <div className="preloader-orbital-stage" aria-hidden="true">
           <span className="preloader-flying-glyph preloader-glyph-star">*</span>
           <span className="preloader-flying-glyph preloader-glyph-dot">.</span>
           <span className="preloader-flying-glyph preloader-glyph-dash">-</span>
         </div>
 
-        {/* Unified final brandmark *.- displayed at the end */}
         <div className="preloader-unified-brandmark">
           <span className="brandmark-char star">*</span>
           <span className="brandmark-char dot">.</span>

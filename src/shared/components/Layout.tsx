@@ -5,22 +5,13 @@ import Preloader from "./Preloader";
 import SpiralBackground from "./SpiralBackground";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [hasLoaded, setHasLoaded] = useState(false);
   const location = useLocation();
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const isMenuOpen = menuOpenPath === location.pathname;
 
-  // Close menu on route change
   useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location.pathname]);
-
-  // Lock body scroll when menu is open
-  useEffect(() => {
-    if (isMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = isMenuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -31,7 +22,6 @@ export default function Layout({ children }: { children: ReactNode }) {
       <SpiralBackground />
       <Preloader onComplete={() => setHasLoaded(true)} />
 
-      {/* Header */}
       <header className="site-header">
         <div className="header-inner">
           <div className="nav-logo">
@@ -60,7 +50,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <button
             type="button"
             className={`menu-toggle-btn ${isMenuOpen ? "open" : ""}`}
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            onClick={() => setMenuOpenPath(isMenuOpen ? null : location.pathname)}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
           >
@@ -70,35 +60,31 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {/* Full-screen menu overlay */}
       <div
         className={`fullscreen-menu-overlay ${isMenuOpen ? "active" : ""}`}
         aria-hidden={!isMenuOpen}
       >
-        <div className="menu-backdrop" onClick={() => setIsMenuOpen(false)} aria-hidden="true" />
+        <div className="menu-backdrop" onClick={() => setMenuOpenPath(null)} aria-hidden="true" />
         <div className="menu-inner">
           <div className="menu-nav-links">
             <Link
               to="/"
               className={`menu-nav-link ${location.pathname === "/" ? "active" : ""}`}
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => setMenuOpenPath(null)}
             >
-              <span className="menu-num" aria-hidden="true">[01]</span>
               <span className="menu-text">Home</span>
             </Link>
             <Link
               to="/projects"
               className={`menu-nav-link ${location.pathname === "/projects" ? "active" : ""}`}
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => setMenuOpenPath(null)}
             >
-              <span className="menu-num" aria-hidden="true">[02]</span>
               <span className="menu-text">Projects</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Page Content */}
       <main className={`page-content-wrapper ${hasLoaded ? "loaded" : ""}`} role="main">
         {children}
       </main>

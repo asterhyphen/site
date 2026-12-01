@@ -1,34 +1,25 @@
-import geocamIcon from "../assets/icons/Geocam.svg";
-import hisaabIcon from "../assets/icons/Hisaab.svg";
-import icqsIcon from "../assets/icons/ICQS.svg";
-import migraineIcon from "../assets/icons/Migraine Tracker.svg";
-import adhkarIcon from "../assets/icons/Adhkar.svg";
-import fileIcon from "../assets/icons/File Sorter.svg"
-import facultyIcon from "../assets/icons/Faculty Availability Checker.svg";
+import geocamIcon from "../../assets/icons/Geocam.svg";
+import hisaabIcon from "../../assets/icons/Hisaab.svg";
+import icqsIcon from "../../assets/icons/ICQS.svg";
+import migraineIcon from "../../assets/icons/Migraine Tracker.svg";
+import adhkarIcon from "../../assets/icons/Adhkar.svg";
+import fileIcon from "../../assets/icons/File Sorter.svg";
+import facultyIcon from "../../assets/icons/Faculty Availability Checker.svg";
 
-export type LinkItem = {
+export type ProjectCategory = "websites-apps" | "tools" | "college-projects";
+
+export type ProjectItem = {
   label: string;
   href: string;
-};
-
-export type SocialItem = LinkItem & {
-  icon: "linkedin" | "github" | "instagram" | "email";
-};
-
-export type ProjectItem = LinkItem & {
-  category: "websites-apps" | "tools" | "college-projects";
+  category: ProjectCategory;
   icon: string;
   description: string;
 };
 
-export const intro = [
-  { text: "Professional pani puri enjoyer, coffee enthusiast and doomscroller." },
-];
-
-export const about = [
-  "Third-year Information Science and Engineering student.",
-  "I read code, I write bugs.",
-  "I can't be no ethical hacker, i will try breaking into things and end up breaking things.",
+export const projectGroups: ReadonlyArray<{ key: ProjectCategory; title: string }> = [
+  { key: "websites-apps", title: "Apps" },
+  { key: "tools", title: "Tools" },
+  { key: "college-projects", title: "College Projects" },
 ];
 
 export const projects: ProjectItem[] = [
@@ -59,14 +50,7 @@ export const projects: ProjectItem[] = [
     category: "college-projects",
     icon: icqsIcon,
     description: "Manage different queues and assign different roles to different email IDs. Also manage priority.",
-  },/*
-  {
-    label: "Rent Track-Kar",
-    href: "https://github.com/asterhyphen/rent-track-kar",
-    category: "websites-apps",
-    icon: rentTrackKarIcon,
-    description: "Track rent and other shared expenses and directly send pre-formatted message.",
-  },*/
+  },
   {
     label: "Geo-Tag Camera",
     href: "https://github.com/asterhyphen/geotag-camera",
@@ -80,7 +64,8 @@ export const projects: ProjectItem[] = [
     category: "websites-apps",
     icon: migraineIcon,
     description: "Track your migraines and triggers. Also shows statistics and detailed insights and analytics.",
-  },{
+  },
+  {
     label: "Faculty Availability Checker",
     href: "https://github.com/asterhyphen/faculty-availability",
     category: "college-projects",
@@ -88,27 +73,3 @@ export const projects: ProjectItem[] = [
     description: "Login using your USN and verify if the faculties of your department are available or not.",
   },
 ];
-
-export const socials: SocialItem[] = [
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/ahmed-s-284bb7359",
-    icon: "linkedin",
-  },
-  { label: "Github", href: "https://github.com/asterhyphen", icon: "github" },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/aster.hyphen/",
-    icon: "instagram",
-  },
-  {
-    label: "Email",
-    href: "mailto&#58;ahmed&#64;asterhyphen&#46;xyz",
-    icon: "email",
-  },
-];
-
-export const emailEntities = {
-  href: "mailto&#58;ahmed&#64;asterhyphen&#46;xyz",
-  text: "ahmed&#64;asterhyphen&#46;xyz",
-};

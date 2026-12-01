@@ -1,11 +1,5 @@
 import { useEffect, useRef } from "react";
 
-/**
- * SpiralBackground
- * A high-precision kinetic logarithmic spiral canvas that gently rotates and unspools
- * in response to page scroll. Adheres to quiet luxury design: low contrast, delicate lines,
- * warm copper/amber tones, and zero text or clutter.
- */
 export default function SpiralBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -25,7 +19,6 @@ export default function SpiralBackground() {
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Handle HiDPI scaling
     const handleResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
@@ -56,13 +49,11 @@ export default function SpiralBackground() {
 
     const render = () => {
       if (!isHidden) {
-        // Smooth scroll damping
         currentScroll += (targetScroll - currentScroll) * 0.065;
         time += 0.008;
 
         ctx.clearRect(0, 0, width, height);
 
-        // Center spiral slightly toward right-center for visual balance with editorial hero
         const cx = width > 900 ? width * 0.62 : width * 0.5;
         const cy = height * 0.48;
 
@@ -70,7 +61,6 @@ export default function SpiralBackground() {
         const scrollFactor = prefersReducedMotion ? 0 : currentScroll * 0.0016;
         const baseRotation = prefersReducedMotion ? 0 : time * 0.05 + scrollFactor;
 
-        // Draw 3 interwoven logarithmic spiral arms
         const arms = 3;
         const pointsPerArm = 85;
 
@@ -82,14 +72,11 @@ export default function SpiralBackground() {
 
           for (let i = 0; i < pointsPerArm; i++) {
             const t = i / pointsPerArm;
-            // Logarithmic spiral progression
             const theta = armOffset + baseRotation + t * 4.2;
             const r = 24 + Math.pow(t, 1.7) * maxRadius;
 
             const x = cx + Math.cos(theta) * r;
             const y = cy + Math.sin(theta) * r;
-
-            // Fade alpha from center out to perimeter
             const alpha = Math.sin(t * Math.PI) * 0.22;
 
             if (!hasMoved) {
@@ -99,7 +86,6 @@ export default function SpiralBackground() {
               ctx.lineTo(x, y);
             }
 
-            // Draw micro-nodes on selected intervals
             if (i % 7 === 0 && alpha > 0.04) {
               ctx.save();
               ctx.fillStyle = `rgba(200, 147, 90, ${alpha * 0.9})`;
@@ -114,7 +100,6 @@ export default function SpiralBackground() {
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // Second fine hairline harmonic
           ctx.beginPath();
           hasMoved = false;
           for (let i = 0; i < pointsPerArm; i++) {
@@ -137,7 +122,6 @@ export default function SpiralBackground() {
           ctx.stroke();
         }
 
-        // Subtle ambient center core glint
         const coreGradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, 140);
         coreGradient.addColorStop(0, "rgba(200, 147, 90, 0.05)");
         coreGradient.addColorStop(0.5, "rgba(200, 147, 90, 0.015)");

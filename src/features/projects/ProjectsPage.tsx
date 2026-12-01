@@ -1,17 +1,13 @@
 import { useEffect, useRef } from "react";
-import { projects } from "../data/content";
+import { projectGroups, projects } from "./projects.data";
+import ProjectCard from "./ProjectCard";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import "./projects.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const projectGroups = [
-  { key: "websites-apps", title: "Apps" },
-  { key: "tools", title: "Tools" },
-  { key: "college-projects", title: "College Projects" },
-] as const;
-
-export default function Projects() {
+export default function ProjectsPage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,16 +43,14 @@ export default function Projects() {
 
   return (
     <div ref={containerRef} className="projects-page-container">
-      {/* Projects Header */}
       <section className="projects-hero-header">
         <div className="section-eyebrow" aria-hidden="true">[Archive]</div>
-        <h1 className="hero-title">My Projects</h1>
+        <h1 className="projects-page-title">My Projects</h1>
         <p className="projects-hero-subtitle" aria-hidden="true">
           Selected works spanning web applications, developer utilities, and academic systems.
         </p>
       </section>
 
-      {/* Project Categories */}
       <div className="projects-content-wrapper">
         {projectGroups.map((group, groupIdx) => {
           const items = projects.filter((project) => project.category === group.key);
@@ -74,40 +68,9 @@ export default function Projects() {
               </div>
 
               <div className="projects-grid">
-                {items.map((project, i) => {
-                  const isExternal = /^https?:\/\//.test(project.href);
-
-                  return (
-                    <a
-                      key={`${group.key}-${i}`}
-                      href={project.href}
-                      target={isExternal ? "_blank" : undefined}
-                      rel={isExternal ? "noopener noreferrer" : undefined}
-                      className="project-card"
-                    >
-                      <div className="project-card-top">
-                        <div className="project-icon-wrapper">
-                          <img
-                            className="project-icon"
-                            src={project.icon}
-                            alt={`${project.label} icon`}
-                            loading="lazy"
-                          />
-                        </div>
-                        <span className="project-card-arrow" aria-hidden="true">↗</span>
-                      </div>
-
-                      <div className="project-card-body">
-                        <div className="project-title" title={project.label}>
-                          {project.label}
-                        </div>
-                        <div className="project-desc">
-                          {project.description}
-                        </div>
-                      </div>
-                    </a>
-                  );
-                })}
+                {items.map((project, i) => (
+                  <ProjectCard key={`${group.key}-${i}`} project={project} />
+                ))}
               </div>
             </section>
           );

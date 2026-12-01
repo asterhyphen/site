@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import "./redirects.css";
 
-const appFiles = import.meta.glob("./app/*", {
+const appFiles = import.meta.glob("./links/*", {
   eager: true,
   import: "default",
   query: "?raw",
@@ -9,10 +10,7 @@ const appFiles = import.meta.glob("./app/*", {
 
 const redirectMap = Object.entries(appFiles).reduce<Record<string, string>>((map, [path, content]) => {
   const fileName = path.split("/").pop();
-
-  if (!fileName) {
-    return map;
-  }
+  if (!fileName) return map;
 
   const slug = fileName.replace(/\.[^/.]+$/, "");
   const url = content.trim();
@@ -24,7 +22,7 @@ const redirectMap = Object.entries(appFiles).reduce<Record<string, string>>((map
   return map;
 }, {});
 
-export default function AppRedirect() {
+export default function AppRedirectPage() {
   const { slug } = useParams();
   const targetUrl = slug ? redirectMap[slug] : undefined;
 
@@ -43,7 +41,7 @@ export default function AppRedirect() {
       <div className="redirect-page-container">
         <div className="redirect-card">
           <div className="section-eyebrow" aria-hidden="true">[External Link]</div>
-          <h1 className="hero-title">Redirecting...</h1>
+          <h1 className="status-page-title">Redirecting...</h1>
           <p className="redirect-desc">Taking you to {targetUrl}</p>
           <a href={targetUrl} className="luxury-btn">
             <span>Open link manually</span>
@@ -58,7 +56,7 @@ export default function AppRedirect() {
     <div className="redirect-page-container">
       <div className="redirect-card">
         <div className="section-eyebrow" aria-hidden="true">[Error]</div>
-        <h1 className="hero-title">App Link Not Found</h1>
+        <h1 className="status-page-title">App Link Not Found</h1>
         <p className="redirect-desc">No redirect file matched this app link.</p>
         <Link to="/" className="luxury-btn">
           <span>Go back to home</span>
