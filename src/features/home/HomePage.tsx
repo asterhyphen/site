@@ -94,7 +94,7 @@ export default function HomePage() {
       <section ref={aboutSectionRef} className="about-section">
         <div className="about-editorial-container">
           <div className="section-header">
-            <div className="section-eyebrow" aria-hidden="true">[01] Information</div>
+            <div className="section-eyebrow" aria-hidden="true">Information</div>
             <h2 className="section-title">About Me</h2>
           </div>
 
@@ -113,7 +113,7 @@ export default function HomePage() {
 
       <section id="connect" className="socials-section">
         <div className="section-header">
-          <div className="section-eyebrow" aria-hidden="true">[02] Network</div>
+          <div className="section-eyebrow" aria-hidden="true">Network</div>
           <h2 className="section-title">Connect</h2>
         </div>
 

@@ -10,6 +10,7 @@ export const intro = [
 
 export const about = [
   "Third-year Information Science and Engineering student.",
+  "Student of Life for life.",
   "I read code, I write bugs.",
   "I can't be no ethical hacker, i will try breaking into things and end up breaking things.",
 ];
