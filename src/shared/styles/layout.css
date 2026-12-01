@@ -102,7 +102,6 @@
   justify-content: center;
   gap: 12px;
   padding: 10px 24px;
-  overflow: hidden;
   user-select: none;
 }
 
@@ -124,22 +123,6 @@
 
 .brandmark-char.dash {
   color: var(--accent);
-}
-
-.preloader-gleam-line {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 240, 220, 0.5) 50%,
-    transparent 100%
-  );
-  transform: skewX(-25deg);
-  pointer-events: none;
 }
 
 /* ==========================================================================

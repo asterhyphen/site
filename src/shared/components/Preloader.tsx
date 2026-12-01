@@ -58,10 +58,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         scale: 0.94,
       });
 
-      gsap.set(".preloader-gleam-line", {
-        xPercent: -150,
-      });
-
       tl.to(
         ".preloader-glyph-star",
         {
@@ -123,16 +119,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         0.78
       );
 
-      tl.to(
-        ".preloader-gleam-line",
-        {
-          xPercent: 200,
-          duration: 0.5,
-          ease: "power2.inOut",
-        },
-        0.88
-      );
-
       tl.to({}, { duration: 0.32 });
 
       const handleSkip = () => {
@@ -171,7 +157,6 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
           <span className="brandmark-char star">*</span>
           <span className="brandmark-char dot">.</span>
           <span className="brandmark-char dash">-</span>
-          <div className="preloader-gleam-line" aria-hidden="true" />
         </div>
       </div>
     </div>
