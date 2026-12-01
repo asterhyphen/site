@@ -14,6 +14,12 @@
   padding: 40px;
 }
 
+.letter-header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+
 .letter-subtitle {
   font-size: 1rem;
   color: var(--text-muted);
@@ -21,26 +27,89 @@
   line-height: 1.6;
 }
 
-.letter-section-heading {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--text);
-  margin: 28px 0 20px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 10px;
-}
-
 .letter-layout-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 36px;
+  align-items: start;
+}
+
+/* Preset & Chip Controls */
+.letter-preset-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.letter-chip-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.letter-chip-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.letter-chip-btn.active {
+  background: var(--accent-subtle);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.preset-chip {
+  padding: 8px 14px;
+  font-size: 0.76rem;
+}
+
+.letter-student-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.meta-pill {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.meta-dot {
+  color: var(--text-dim);
+}
+
+.meta-branch {
+  color: var(--text);
 }
 
 .letter-form-fields {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.form-row-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
 
 .letter-form-label {
@@ -51,9 +120,20 @@
 
 .field-title {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
+}
+
+.luxury-select {
+  appearance: none;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+    linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
 }
 
 .usn-input-group {
@@ -62,7 +142,7 @@
 }
 
 .usn-prefix-badge {
-  padding: 12px 14px;
+  padding: 12px 12px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-right: none;
@@ -76,9 +156,39 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
+.input-with-quick-action {
+  display: flex;
+  gap: 8px;
+}
+
+.inline-mini-btn {
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.inline-mini-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
 .textarea-input {
-  min-height: 84px;
+  min-height: 76px;
   resize: vertical;
+}
+
+.quick-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
 }
 
 .date-fields-row {
@@ -87,39 +197,82 @@
   gap: 14px;
 }
 
-.letter-btn-actions {
+/* Preview Panel */
+.letter-preview-container {
+  position: sticky;
+  top: 92px;
+}
+
+.preview-toolbar {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: 24px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
-.letter-pdf-status-msg {
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  margin-top: 10px;
+.preview-tabs {
+  display: inline-flex;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 4px;
 }
 
-.preview-heading {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
+.preview-tab-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
   color: var(--text-muted);
-  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.preview-tab-btn.active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.preview-sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.sync-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sync-indicator.synced {
+  background-color: var(--accent);
+}
+
+.sync-indicator.custom {
+  background-color: var(--text);
 }
 
 .luxury-textarea-preview {
   width: 100%;
-  height: 480px;
+  height: 520px;
   padding: 20px;
   background: var(--bg-deep);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  line-height: 1.6;
+  font-size: 0.84rem;
+  line-height: 1.65;
   outline: none;
   resize: vertical;
   transition: border-color 0.18s var(--ease-out);
@@ -129,9 +282,128 @@
   border-color: var(--accent);
 }
 
+/* Styled A4 Paper View */
+.paper-sheet-frame {
+  width: 100%;
+  height: 520px;
+  overflow-y: auto;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+}
+
+.paper-sheet {
+  background: #faf8f4;
+  color: #161412;
+  padding: 40px 44px;
+  border-radius: 4px;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.55;
+  min-height: 100%;
+}
+
+.paper-line {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.paper-subject {
+  font-weight: 700;
+}
+
+.paper-spacer {
+  height: 12px;
+}
+
+.preview-footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  min-height: 20px;
+}
+
+.letter-pdf-status-msg {
+  color: var(--accent);
+}
+
+.letter-btn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.print-only-sheet {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .spiral-canvas-container,
+  .site-header,
+  .fullscreen-menu-overlay,
+  .letter-header,
+  .letter-controls-panel,
+  .preview-toolbar,
+  .luxury-textarea-preview,
+  .paper-sheet-frame,
+  .preview-footer-meta,
+  .letter-btn-actions {
+    display: none !important;
+  }
+
+  .print-only-sheet,
+  .print-only-sheet * {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  .letter-page-container,
+  .letter-card-shell {
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-only-sheet {
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+  }
+
+  .print-only-sheet .paper-sheet-frame {
+    border: none;
+    background: #ffffff;
+    padding: 0;
+    height: auto;
+    overflow: visible;
+  }
+
+  .print-only-sheet .paper-sheet {
+    padding: 0.8in;
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+}
+
 @media (max-width: 960px) {
   .letter-layout-grid {
     grid-template-columns: 1fr;
+  }
+
+  .letter-preview-container {
+    position: static;
   }
 }
 
@@ -147,6 +419,7 @@
 }
 
 @media (max-width: 600px) {
+  .form-row-two-col,
   .date-fields-row {
     grid-template-columns: 1fr;
   }

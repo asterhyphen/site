@@ -1,71 +1,159 @@
-import { useEffect, useMemo, useState } from "react";
-import type { LetterFormState } from "./types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import LetterForm from "./components/LetterForm";
+import LetterPreview from "./components/LetterPreview";
+import type { LetterFormState, PreviewMode } from "./types";
 import {
-  EVENT_COLLEGE_OPTIONS,
-  PERSON_OPTIONS,
-  USN_PREFIX,
-  buildLetter,
+  buildLetterParts,
+  defaultFormState,
+  extractFormPatchFromText,
   findCollege,
   findPerson,
-  formatLetterDate,
-  getTomorrowDate,
+  getOffsetDateValue,
   normalizeDateInput,
   normalizeUsnSuffix,
   parseTeammates,
-  sampleForm,
   slugifyFilenamePart,
+  syncPreviewWithFormChange,
   titleCaseName,
 } from "./utils/letterEngine";
 import { downloadPdfFromText } from "./utils/pdfGenerator";
 import "./letter.css";
 
+const STORAGE_KEY = "asterhyphen_letter_draft_v2";
+
+function loadInitialState(): { form: LetterFormState; letterText: string } {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get("draft");
+    if (shared) {
+      const json = decodeURIComponent(escape(atob(shared)));
+      const parsed = JSON.parse(json) as Partial<LetterFormState>;
+      const mergedForm: LetterFormState = { ...defaultFormState, ...parsed };
+      return {
+        form: mergedForm,
+        letterText: buildLetterParts(mergedForm).fullText,
+      };
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved) as { form?: Partial<LetterFormState>; letterText?: string };
+      const mergedForm: LetterFormState = { ...defaultFormState, ...(parsed.form ?? {}) };
+      return {
+        form: mergedForm,
+        letterText: parsed.letterText ?? buildLetterParts(mergedForm).fullText,
+      };
+    }
+  } catch {
+    // Fallback gracefully on malformed local draft or query param
+  }
+
+  return {
+    form: defaultFormState,
+    letterText: buildLetterParts(defaultFormState).fullText,
+  };
+}
+
 export default function LetterPage() {
-  const [form, setForm] = useState<LetterFormState>(sampleForm);
-  const [pdfMessage, setPdfMessage] = useState("");
-  const letterDate = useMemo(() => formatLetterDate(getTomorrowDate()), []);
-  const generatedLetter = useMemo(() => buildLetter(form, letterDate), [form, letterDate]);
-  const [manualLetter, setManualLetter] = useState<string | null>(null);
-  const editableLetter = manualLetter ?? generatedLetter;
+  const initialState = useMemo(() => loadInitialState(), []);
+  const [form, setForm] = useState<LetterFormState>(initialState.form);
+  const [letterText, setLetterText] = useState<string>(initialState.letterText);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
+  const [statusMessage, setStatusMessage] = useState("");
+  const statusTimerRef = useRef<number | null>(null);
+
+  const generatedParts = useMemo(() => buildLetterParts(form), [form]);
+  const isCustomEdited = letterText.trim() !== generatedParts.fullText.trim();
 
   useEffect(() => {
     document.title = "Luigi Bois";
+    return () => {
+      if (statusTimerRef.current) {
+        window.clearTimeout(statusTimerRef.current);
+      }
+    };
   }, []);
 
-  const updateField = (field: keyof LetterFormState, value: string) => {
-    setForm((current) => {
-      const nextValue =
-        field === "startDate" || field === "endDate"
-          ? normalizeDateInput(value)
-          : field === "name"
-            ? titleCaseName(value)
-            : field === "usnSuffix"
-              ? normalizeUsnSuffix(value)
-              : value;
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ form, letterText }));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [form, letterText]);
 
-      const next = { ...current, [field]: nextValue };
-      if (field === "name") {
+  const showStatus = (message: string) => {
+    setStatusMessage(message);
+    if (statusTimerRef.current) {
+      window.clearTimeout(statusTimerRef.current);
+    }
+    statusTimerRef.current = window.setTimeout(() => setStatusMessage(""), 2400);
+  };
+
+  const applyFormUpdate = (updater: (current: LetterFormState) => LetterFormState, presetChanged = false) => {
+    setForm((currentForm) => {
+      const nextForm = updater(currentForm);
+      const prevParts = buildLetterParts(currentForm);
+      const nextParts = buildLetterParts(nextForm);
+      setLetterText((currentText) =>
+        syncPreviewWithFormChange(currentText, prevParts, nextParts, presetChanged)
+      );
+      return nextForm;
+    });
+  };
+
+  const handleFieldChange = <K extends keyof LetterFormState>(field: K, value: LetterFormState[K]) => {
+    applyFormUpdate((current) => {
+      let nextValue = value;
+      if (typeof value === "string") {
+        if (field === "startDate" || field === "endDate" || field === "letterDateInput") {
+          nextValue = normalizeDateInput(value) as LetterFormState[K];
+        } else if (field === "name") {
+          nextValue = titleCaseName(value) as LetterFormState[K];
+        } else if (field === "usnSuffix") {
+          nextValue = normalizeUsnSuffix(value) as LetterFormState[K];
+        }
+      }
+
+      const next: LetterFormState = { ...current, [field]: nextValue };
+
+      if (field === "name" && typeof value === "string") {
         const person = findPerson(value);
         if (person) {
           next.name = person.name;
           next.usnSuffix = person.usnSuffix;
         }
       }
-      if (field === "startDate" && (!current.endDate || current.endDate === current.startDate)) {
+
+      if (
+        field === "startDate" &&
+        typeof nextValue === "string" &&
+        (!current.endDate || current.endDate === current.startDate)
+      ) {
         next.endDate = nextValue;
       }
+
       return next;
-    });
+    }, field === "preset");
   };
 
-  const applyCollegeAlias = () => {
-    setForm((current) => {
+  const handleTextChange = (nextText: string) => {
+    setLetterText(nextText);
+    const patch = extractFormPatchFromText(nextText, form);
+    if (patch) {
+      setForm((current) => ({ ...current, ...patch }));
+    }
+  };
+
+  const handleApplyCollegeAlias = () => {
+    applyFormUpdate((current) => {
       const college = findCollege(current.eventCollegeName);
       return college ? { ...current, eventCollegeName: college.name } : current;
     });
   };
 
-  const applyTeammateAliases = () => {
-    setForm((current) => ({
+  const handleApplyTeammateAliases = () => {
+    applyFormUpdate((current) => ({
       ...current,
       teammateNames: parseTeammates(current.teammateNames)
         .map((teammate) => teammate.name)
@@ -73,175 +161,112 @@ export default function LetterPage() {
     }));
   };
 
-  const handleDownloadPdf = () => {
-    const firstName = slugifyFilenamePart(form.name, "USER");
-    const eventName = slugifyFilenamePart(form.eventName, "EVENT");
-    const currentYear = new Date().getFullYear();
+  const handleToggleTeammateChip = (personName: string) => {
+    applyFormUpdate((current) => {
+      const existing = parseTeammates(current.teammateNames).map((t) => t.name);
+      const exists = existing.some((name) => name.toLowerCase() === personName.toLowerCase());
+      const nextList = exists
+        ? existing.filter((name) => name.toLowerCase() !== personName.toLowerCase())
+        : [...existing, personName];
 
-    downloadPdfFromText(
-      editableLetter,
-      `${firstName}_${eventName}_${currentYear}.pdf`
-    );
-    setPdfMessage("PDF downloaded.");
-    window.setTimeout(() => setPdfMessage(""), 2200);
+      return { ...current, teammateNames: nextList.join(", ") };
+    });
   };
 
-  const handleReset = () => {
-    setForm(sampleForm);
-    setManualLetter(null);
+  const handleQuickDateRange = (daysAhead: number, durationDays: number) => {
+    applyFormUpdate((current) => ({
+      ...current,
+      startDate: getOffsetDateValue(daysAhead),
+      endDate: getOffsetDateValue(daysAhead + durationDays),
+    }));
+  };
+
+  const handleDownloadPdf = () => {
+    const firstName = slugifyFilenamePart(form.name, "USER");
+    const eventSlug = slugifyFilenamePart(form.eventName, "EVENT");
+    const currentYear = new Date().getFullYear();
+
+    downloadPdfFromText(letterText, `${firstName}_${eventSlug}_${currentYear}.pdf`);
+    showStatus("PDF downloaded.");
+  };
+
+  const handleCopyText = async () => {
+    try {
+      await navigator.clipboard.writeText(letterText);
+      showStatus("Letter copied to clipboard.");
+    } catch {
+      showStatus("Copy failed — select text manually.");
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleShareLink = async () => {
+    try {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(form))));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?draft=${encodeURIComponent(encoded)}`;
+      await navigator.clipboard.writeText(shareUrl);
+      showStatus("Shareable pre-filled link copied.");
+    } catch {
+      showStatus("Could not copy share link.");
+    }
+  };
+
+  const handleRegenerate = () => {
+    setLetterText(generatedParts.fullText);
+    showStatus("Preview synced to template.");
+  };
+
+  const handleResetSample = () => {
+    const freshText = buildLetterParts(defaultFormState).fullText;
+    setForm(defaultFormState);
+    setLetterText(freshText);
+    localStorage.removeItem(STORAGE_KEY);
+    if (window.location.search) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+    showStatus("Reset to 5th sem defaults.");
   };
 
   return (
     <div className="letter-page-container">
       <div className="letter-card-shell">
-        <div className="section-header">
-          <div className="section-eyebrow" aria-hidden="true">[Document Generator]</div>
-          <h2 className="section-title">MacXCode Arena</h2>
+        <div className="section-header letter-header">
+          <div className="section-eyebrow" aria-hidden="true">Document Generator</div>
+          <h1 className="section-title">MacXCode Arena</h1>
           <p className="letter-subtitle">
-            Not meant for love letters!! <br /> Hello friend of A5T3R, we got a letter builder cause we are lazy and we are engineers.
+            Not meant for love letters. <br />
+            Hello friend of A5T3R — edit fields on the left and the letter on the right in parallel.
           </p>
         </div>
 
         <div className="letter-builder-body">
-          <h3 className="letter-section-heading">Details</h3>
           <div className="letter-layout-grid">
-            <div className="letter-controls-panel">
-              <div className="letter-form-fields">
-                <label className="letter-form-label">
-                  <span className="field-title">Name</span>
-                  <input
-                    list="person-options"
-                    value={form.name}
-                    onChange={(e) => updateField("name", e.target.value)}
-                    className="luxury-input"
-                  />
-                  <datalist id="person-options">
-                    {PERSON_OPTIONS.map((option) => (
-                      <option key={option} value={option} />
-                    ))}
-                  </datalist>
-                </label>
+            <LetterForm
+              form={form}
+              onFieldChange={handleFieldChange}
+              onApplyCollegeAlias={handleApplyCollegeAlias}
+              onApplyTeammateAliases={handleApplyTeammateAliases}
+              onToggleTeammateChip={handleToggleTeammateChip}
+              onQuickDateRange={handleQuickDateRange}
+            />
 
-                <label className="letter-form-label">
-                  <span className="field-title">USN</span>
-                  <div className="usn-input-group">
-                    <span className="usn-prefix-badge">{USN_PREFIX}</span>
-                    <input
-                      value={form.usnSuffix}
-                      onChange={(e) => updateField("usnSuffix", e.target.value)}
-                      className="luxury-input usn-suffix-input"
-                    />
-                  </div>
-                </label>
-
-                <label className="letter-form-label">
-                  <span className="field-title">Teammates</span>
-                  <textarea
-                    value={form.teammateNames}
-                    placeholder="Add teammates by name, alias, or USN"
-                    onChange={(e) => updateField("teammateNames", e.target.value)}
-                    onBlur={applyTeammateAliases}
-                    className="luxury-input textarea-input"
-                  />
-                </label>
-
-                <label className="letter-form-label">
-                  <span className="field-title">Event Name</span>
-                  <input
-                    value={form.eventName}
-                    placeholder="Enter event name"
-                    onChange={(e) => updateField("eventName", e.target.value)}
-                    className="luxury-input"
-                  />
-                </label>
-
-                <label className="letter-form-label">
-                  <span className="field-title">Event College Name</span>
-                  <input
-                    list="event-college-options"
-                    value={form.eventCollegeName}
-                    placeholder="Choose or type college name"
-                    onChange={(e) => updateField("eventCollegeName", e.target.value)}
-                    onBlur={applyCollegeAlias}
-                    className="luxury-input"
-                  />
-                  <datalist id="event-college-options">
-                    {EVENT_COLLEGE_OPTIONS.map((option) => (
-                      <option key={option} value={option} />
-                    ))}
-                  </datalist>
-                </label>
-
-                <div className="date-fields-row">
-                  <label className="letter-form-label">
-                    <span className="field-title">Start Date</span>
-                    <input
-                      className="luxury-input"
-                      type="text"
-                      value={form.startDate}
-                      placeholder="DD/MM/YYYY"
-                      inputMode="numeric"
-                      maxLength={10}
-                      onChange={(e) => updateField("startDate", e.target.value)}
-                    />
-                  </label>
-
-                  <label className="letter-form-label">
-                    <span className="field-title">End Date</span>
-                    <input
-                      className="luxury-input"
-                      type="text"
-                      value={form.endDate}
-                      placeholder="DD/MM/YYYY"
-                      inputMode="numeric"
-                      maxLength={10}
-                      onChange={(e) => updateField("endDate", e.target.value)}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="letter-btn-actions">
-                <button
-                  type="button"
-                  onClick={handleDownloadPdf}
-                  className="luxury-btn primary-btn"
-                >
-                  <span>Save PDF</span>
-                  <span className="btn-arrow" aria-hidden="true">↓</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setManualLetter(null)}
-                  className="luxury-btn secondary-btn"
-                >
-                  Regenerate Preview
-                </button>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="luxury-btn secondary-btn"
-                >
-                  Reset Sample
-                </button>
-              </div>
-
-              {pdfMessage ? (
-                <p className="letter-pdf-status-msg">{pdfMessage}</p>
-              ) : null}
-            </div>
-
-            <div className="letter-preview-container">
-              <div className="preview-header">
-                <h4 className="preview-heading">Editable Preview</h4>
-              </div>
-              <textarea
-                className="luxury-textarea-preview"
-                value={editableLetter}
-                onChange={(e) => setManualLetter(e.target.value)}
-                spellCheck={false}
-              />
-            </div>
+            <LetterPreview
+              text={letterText}
+              isCustomEdited={isCustomEdited}
+              previewMode={previewMode}
+              statusMessage={statusMessage}
+              onModeChange={setPreviewMode}
+              onTextChange={handleTextChange}
+              onDownloadPdf={handleDownloadPdf}
+              onCopyText={handleCopyText}
+              onPrint={handlePrint}
+              onShareLink={handleShareLink}
+              onRegenerate={handleRegenerate}
+              onResetSample={handleResetSample}
+            />
           </div>
         </div>
       </div>
