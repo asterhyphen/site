@@ -10,11 +10,15 @@ export type BatSVGProps = {
   style?: CSSProperties;
 };
 
+/**
+ * Sleek 3/4 horizontal flying bat silhouette facing right (+x).
+ * Far and near wings pivot independently around shoulder joints for fluid wingbeats.
+ */
 export default function BatSVG({
-  size = 180,
-  flapSpeed = 0.42,
-  rimLight = 0.6,
-  fillColor = "#080A10",
+  size = 64,
+  flapSpeed = 0.32,
+  rimLight = 0.85,
+  fillColor = "#181512",
   rimColor = "#FFD60A",
   className = "",
   style,
@@ -31,56 +35,57 @@ export default function BatSVG({
 
   return (
     <svg
-      viewBox="0 0 240 120"
+      viewBox="0 0 180 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`bat-svg ${flapSpeed > 0 ? "is-flapping" : ""} ${className}`}
       style={svgStyle}
       aria-hidden="true"
     >
-      {/* Left Wing Group pivoted at shoulder joint (110, 56) */}
-      <g className="bat-wing-left">
+      {/* Far Wing pivoted at shoulder joint (96, 51) */}
+      <g className="bat-wing-far">
         <path
-          d="M111 54 C96 38, 64 24, 14 26 C26 42, 32 58, 28 76 C45 64, 62 67, 74 79 C84 68, 97 67, 110 73 Z"
+          d="M96 51 C82 32, 60 16, 36 12 C48 26, 52 38, 48 50 C62 45, 76 47, 88 55 Z"
           fill={fillColor}
+          opacity="0.82"
         />
         <path
           className="bat-rim-edge"
-          d="M110 53.5 C95 37.5, 63 23.5, 14 26"
+          d="M96 51 C82 32, 60 16, 36 12"
           stroke={rimColor}
-          strokeWidth="2"
+          strokeWidth="1.5"
           strokeLinecap="round"
         />
       </g>
 
-      {/* Right Wing Group pivoted at shoulder joint (130, 56) */}
-      <g className="bat-wing-right">
-        <path
-          d="M129 54 C144 38, 176 24, 226 26 C214 42, 208 58, 212 76 C195 64, 178 67, 166 79 C156 68, 143 67, 130 73 Z"
-          fill={fillColor}
-        />
-        <path
-          className="bat-rim-edge"
-          d="M130 53.5 C145 37.5, 177 23.5, 226 26"
-          stroke={rimColor}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </g>
-
-      {/* Central Body & Ears */}
+      {/* Streamlined Body, Twin Ears & Swept Tail facing right */}
       <g className="bat-body">
         <path
-          d="M110 54 L113 33 L117.5 44 C119 43.2, 121 43.2, 122.5 44 L127 33 L130 54 C132 63, 130 76, 124 84 L120 96 L116 84 C110 76, 108 63, 110 54 Z"
+          d="M42 62 C64 60, 82 54, 102 48 L108 35 L114 43.5 L120 37 L121.5 45.5 L129 50 C123 57, 110 63, 94 65 C76 67, 57 65, 42 62 Z"
           fill={fillColor}
         />
         <path
           className="bat-rim-edge"
-          d="M113 33 L117.5 44 C119 43.2, 121 43.2, 122.5 44 L127 33"
+          d="M102 48 L108 35 L114 43.5 L120 37 L121.5 45.5 L129 50"
           stroke={rimColor}
-          strokeWidth="1.6"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
+        />
+      </g>
+
+      {/* Near Wing pivoted at shoulder joint (94, 54) */}
+      <g className="bat-wing-near">
+        <path
+          d="M94 54 C78 30, 50 18, 22 22 C36 36, 42 50, 38 66 C54 56, 68 58, 78 68 C84 59, 90 57, 94 54 Z"
+          fill={fillColor}
+        />
+        <path
+          className="bat-rim-edge"
+          d="M94 54 C78 30, 50 18, 22 22"
+          stroke={rimColor}
+          strokeWidth="1.8"
+          strokeLinecap="round"
         />
       </g>
     </svg>

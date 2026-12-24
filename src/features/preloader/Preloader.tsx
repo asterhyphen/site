@@ -6,24 +6,24 @@ import "./preloader.css";
 
 /* --------------------------------------------------------------------------
  * Named Timing & Color Constants (Edit here to tune pacing or palette)
- * Phase 1 (0.00-1.15s): Horizontal bat flight loading pass
- * Phase 2 (1.05-2.30s): Classic orbital *.- reveal & snap
- * Phase 3 (2.30-3.00s): Smooth upward curtain exit
+ * Phase 1 (0.00-1.15s): Horizontal flying bat loading pass across track
+ * Phase 2 (1.02-2.20s): Classic orbital *.- reveal & seamless lock
+ * Phase 3 (2.20-2.90s): Smooth upward curtain exit
  * -------------------------------------------------------------------------- */
 const PRELOADER_TIMINGS = {
-  BAT_PASS_START: 0.05,
-  BAT_PASS_DURATION: 1.05,
-  BAT_TRACK_FADE_OUT: 0.98,
-  ORBITAL_START: 1.08,
-  STAR_DURATION: 0.46,
-  DOT_OFFSET: 0.16,
-  DOT_DURATION: 0.4,
-  DASH_OFFSET: 0.3,
-  DASH_DURATION: 0.42,
-  SNAP_START: 1.72,
-  SNAP_DURATION: 0.28,
-  HOLD_DURATION: 0.32,
-  EXIT_DURATION: 0.7,
+  BAT_PASS_START: 0.04,
+  BAT_PASS_DURATION: 1.02,
+  BAT_TRACK_FADE_OUT: 0.94,
+  ORBITAL_START: 1.02,
+  STAR_DURATION: 0.44,
+  DOT_OFFSET: 0.14,
+  DOT_DURATION: 0.38,
+  DASH_OFFSET: 0.26,
+  DASH_DURATION: 0.4,
+  LOCK_START: 1.68,
+  LOCK_DURATION: 0.22,
+  HOLD_DURATION: 0.3,
+  EXIT_DURATION: 0.68,
   REDUCED_MOTION_FADE_IN: 0.28,
   REDUCED_MOTION_HOLD: 0.26,
   REDUCED_MOTION_FADE_OUT: 0.28,
@@ -127,43 +127,45 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         },
       });
 
-      // Initial states: small bat ready at left end of horizontal track; *.- glyphs hidden
+      // Phase 1 initial states: small bat poised on left side of loading track
       gsap.set(".bat-loader-track-stage", { opacity: 1 });
-      gsap.set(".bat-horizontal-actor", { x: 0, opacity: 0, scale: 0.92 });
+      gsap.set(".bat-horizontal-actor", { x: -10, opacity: 0, scale: 0.85 });
       gsap.set(".bat-loader-line-fill", { scaleX: 0 });
+      gsap.set(".bat-loader-line-track", { scaleX: 1, opacity: 1 });
 
+      // Phase 2 initial states: orbital *.- characters spread before sweeping in
       gsap.set(".preloader-glyph-star", {
         opacity: 0,
-        x: -90,
-        y: -70,
-        rotation: -280,
+        x: -96,
+        y: -74,
+        rotation: -270,
         scale: 0.4,
       });
       gsap.set(".preloader-glyph-dot", {
         opacity: 0,
         x: 0,
-        y: 80,
+        y: 84,
         scale: 0.2,
       });
       gsap.set(".preloader-glyph-dash", {
         opacity: 0,
-        x: 90,
-        y: -50,
+        x: 96,
+        y: -52,
         rotation: 45,
         scaleX: 0.2,
       });
       gsap.set(".preloader-unified-brandmark", {
         opacity: 0,
-        scale: 0.94,
+        scale: 1,
       });
 
-      // Phase 1: Small bat flies horizontally across the loading bar (left -> right)
+      // Phase 1: Small bat flies cleanly horizontally across the loading line
       tl.to(
         ".bat-horizontal-actor",
         {
           opacity: 1,
           scale: 1,
-          duration: 0.18,
+          duration: 0.16,
           ease: "power2.out",
         },
         PRELOADER_TIMINGS.BAT_PASS_START
@@ -171,7 +173,7 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         .to(
           ".bat-horizontal-actor",
           {
-            x: () => Math.max(120, (trackRef.current?.clientWidth ?? 280) - (batRef.current?.clientWidth ?? 54)),
+            x: () => Math.max(120, (trackRef.current?.clientWidth ?? 280) - (batRef.current?.clientWidth ?? 56) + 12),
             duration: PRELOADER_TIMINGS.BAT_PASS_DURATION,
             ease: "power2.inOut",
           },
@@ -187,17 +189,27 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
           PRELOADER_TIMINGS.BAT_PASS_START
         )
         .to(
-          ".bat-loader-track-stage",
+          ".bat-horizontal-actor",
           {
             opacity: 0,
-            y: -10,
-            duration: 0.24,
+            scale: 0.85,
+            duration: 0.16,
+            ease: "power2.in",
+          },
+          PRELOADER_TIMINGS.BAT_TRACK_FADE_OUT
+        )
+        .to(
+          ".bat-loader-line-track",
+          {
+            scaleX: 0.15,
+            opacity: 0,
+            duration: 0.22,
             ease: "power2.in",
           },
           PRELOADER_TIMINGS.BAT_TRACK_FADE_OUT
         );
 
-      // Phase 2: Classic orbital *.- reveal & magnetic snap
+      // Phase 2: Classic orbital *.- reveal landing into identical final spacing
       tl.to(
         ".preloader-glyph-star",
         {
@@ -237,25 +249,19 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
           PRELOADER_TIMINGS.ORBITAL_START + PRELOADER_TIMINGS.DASH_OFFSET
         );
 
-      tl.to(
-        ".preloader-orbital-stage",
-        {
-          opacity: 0,
-          scale: 0.96,
-          duration: 0.2,
-          ease: "power2.in",
-        },
-        PRELOADER_TIMINGS.SNAP_START
-      ).to(
-        ".preloader-unified-brandmark",
-        {
-          opacity: 1,
-          scale: 1,
-          duration: PRELOADER_TIMINGS.SNAP_DURATION,
-          ease: "back.out(1.8)",
-        },
-        PRELOADER_TIMINGS.SNAP_START + 0.06
-      );
+      // Seamless zero-jump lock into unified *.- with a crisp subtle pulse
+      tl.set(".preloader-unified-brandmark", { opacity: 1 }, PRELOADER_TIMINGS.LOCK_START)
+        .set(".preloader-orbital-stage", { opacity: 0 }, PRELOADER_TIMINGS.LOCK_START)
+        .fromTo(
+          ".preloader-unified-brandmark",
+          { scale: 0.97 },
+          {
+            scale: 1,
+            duration: PRELOADER_TIMINGS.LOCK_DURATION,
+            ease: "back.out(2)",
+          },
+          PRELOADER_TIMINGS.LOCK_START
+        );
 
       tl.to({}, { duration: PRELOADER_TIMINGS.HOLD_DURATION });
 
@@ -291,17 +297,19 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
       aria-label="Loading"
     >
       <div className="preloader-stage-center">
-        {/* Phase 1: Small bat flying horizontally as preloader loading */}
+        {/* Phase 1: Small horizontal flying bat + tapered loading line */}
         <div className="bat-loader-track-stage" aria-hidden="true">
           <div ref={trackRef} className="bat-horizontal-flight">
             <div ref={batRef} className="bat-horizontal-actor">
-              <BatSVG
-                size="100%"
-                flapSpeed={0.34}
-                rimLight={0.8}
-                fillColor={PRELOADER_COLORS.batFill}
-                rimColor={PRELOADER_COLORS.signalYellow}
-              />
+              <div className="bat-bob-inner is-bobbing">
+                <BatSVG
+                  size="100%"
+                  flapSpeed={0.32}
+                  rimLight={0.85}
+                  fillColor={PRELOADER_COLORS.batFill}
+                  rimColor={PRELOADER_COLORS.signalYellow}
+                />
+              </div>
             </div>
           </div>
           <div className="bat-loader-line-track">
