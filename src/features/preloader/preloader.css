@@ -1,101 +1,71 @@
 /* ==========================================================================
-   SIMPLE BATMAN CINEMATIC PRELOADER (*.- BRANDMARK)
-   Strict transform + opacity animations, responsive viewport scaling
+   PRELOADER: HORIZONTAL BAT LOADING + CLASSIC *.- ORBITAL REVEAL
+   Strict transform + opacity animations
    ========================================================================== */
 .preloader-overlay {
   position: fixed;
   inset: 0;
+  background-color: var(--bg-deep, #0a0908);
   z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: radial-gradient(
-    circle at 50% 55%,
-    var(--preloader-bg-end, #0B0D14) 0%,
-    var(--preloader-bg-start, #05060A) 75%
-  );
   touch-action: none;
   overscroll-behavior: none;
   cursor: pointer;
-  will-change: opacity;
+  will-change: transform, opacity;
 }
 
-.preloader-overlay-content {
+.preloader-stage-center {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(88vw, 380px);
+  height: 200px;
+}
+
+/* Horizontal Bat Loading Pass */
+.bat-loader-track-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.bat-horizontal-flight {
+  position: relative;
+  width: clamp(180px, 52vw, 320px);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  will-change: transform, opacity;
+}
+
+.bat-horizontal-actor {
+  width: clamp(46px, 10vw, 64px);
+  will-change: transform, opacity;
+}
+
+.bat-loader-line-track {
+  width: clamp(180px, 52vw, 320px);
+  height: 1.5px;
+  background: rgba(244, 239, 233, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bat-loader-line-fill {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Subtle Atmospheric Backdrop */
-.bat-signal-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.bat-fog {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.bat-fog-1 {
-  width: 70vw;
-  height: 50vh;
-  left: -14vw;
-  top: 10vh;
-  background: radial-gradient(circle, rgba(165, 178, 204, 0.06) 0%, transparent 72%);
-  filter: blur(48px);
-}
-
-.bat-fog-2 {
-  width: 65vw;
-  height: 50vh;
-  right: -12vw;
-  bottom: 0;
-  background: radial-gradient(circle, rgba(255, 214, 10, 0.04) 0%, transparent 72%);
-  filter: blur(54px);
-}
-
-.bat-signal-halo {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: clamp(220px, 44vw, 460px);
-  height: clamp(220px, 44vw, 460px);
-  transform: translate3d(-50%, -50%, 0);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 214, 10, 0.1) 0%,
-    rgba(255, 214, 10, 0.03) 45%,
-    transparent 74%
-  );
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-/* Single Smooth Bat */
-.bat-flight-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bat-actor {
-  position: absolute;
-  width: clamp(110px, 20vw, 200px);
-  opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 214, 10, 0.35), var(--accent, #c8935a));
+  transform-origin: left center;
   will-change: transform, opacity;
 }
 
@@ -115,73 +85,102 @@
 }
 
 .bat-svg.is-flapping .bat-wing-left {
-  animation: bat-flap-left var(--flap-speed, 0.42s) ease-in-out infinite;
+  animation: bat-flap-left var(--flap-speed, 0.34s) ease-in-out infinite;
 }
 
 .bat-svg.is-flapping .bat-wing-right {
-  animation: bat-flap-right var(--flap-speed, 0.42s) ease-in-out infinite;
+  animation: bat-flap-right var(--flap-speed, 0.34s) ease-in-out infinite;
 }
 
 .bat-rim-edge {
-  opacity: var(--rim-opacity, 0.6);
+  opacity: var(--rim-opacity, 0.75);
   filter: drop-shadow(0 0 5px rgba(255, 214, 10, 0.45));
 }
 
 @keyframes bat-flap-left {
   0%,
   100% {
-    transform: rotate(14deg) scaleY(0.86);
+    transform: rotate(16deg) scaleY(0.84);
   }
   50% {
-    transform: rotate(-22deg) scaleY(1.05);
+    transform: rotate(-24deg) scaleY(1.06);
   }
 }
 
 @keyframes bat-flap-right {
   0%,
   100% {
-    transform: rotate(-14deg) scaleY(0.86);
+    transform: rotate(-16deg) scaleY(0.84);
   }
   50% {
-    transform: rotate(22deg) scaleY(1.05);
+    transform: rotate(24deg) scaleY(1.06);
   }
 }
 
-/* *.- Brandmark Logo Reveal */
-.preloader-logo-stage {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 24px;
-  user-select: none;
-  will-change: transform, opacity;
-}
-
-.preloader-logo-glow-aura {
+/* Classic *.- Orbital Brandmark Reveal */
+.preloader-orbital-stage {
   position: absolute;
-  width: clamp(140px, 30vw, 220px);
-  height: clamp(64px, 12vw, 90px);
-  border-radius: 50%;
-  filter: blur(22px);
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.preloader-logo-brandmark {
-  position: relative;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.preloader-flying-glyph {
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 8vw, 4.8rem);
+  font-weight: 600;
+  line-height: 1;
+  display: inline-block;
+  user-select: none;
+}
+
+.preloader-glyph-star {
+  color: var(--accent);
+}
+
+.preloader-glyph-dot {
+  color: var(--text);
+  font-size: clamp(3.8rem, 8.5vw, 5rem);
+}
+
+.preloader-glyph-dash {
+  color: var(--accent);
+}
+
+.preloader-unified-brandmark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 24px;
+  user-select: none;
 }
 
 .brandmark-char {
   font-family: var(--font-display);
-  font-size: clamp(3.6rem, 9vw, 5.2rem);
+  font-size: clamp(4rem, 9vw, 5.4rem);
   font-weight: 700;
   line-height: 1;
+  color: var(--text);
+}
+
+.brandmark-char.star {
+  color: var(--accent);
+}
+
+.brandmark-char.dot {
+  color: var(--text);
+}
+
+.brandmark-char.dash {
+  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

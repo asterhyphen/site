@@ -2,39 +2,40 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import gsap from "gsap";
 import BatSVG from "./components/BatSVG";
-import BatSignal from "./components/BatSignal";
-import { sampleBatOrbitPath } from "./utils/flightPath";
 import "./preloader.css";
 
 /* --------------------------------------------------------------------------
  * Named Timing & Color Constants (Edit here to tune pacing or palette)
- * Total duration: 2.9s
+ * Phase 1 (0.00-1.15s): Horizontal bat flight loading pass
+ * Phase 2 (1.05-2.30s): Classic orbital *.- reveal & snap
+ * Phase 3 (2.30-3.00s): Smooth upward curtain exit
  * -------------------------------------------------------------------------- */
 const PRELOADER_TIMINGS = {
-  FOG_START: 0,
-  HALO_FADE_IN: 0.25,
-  BAT_FLIGHT_START: 0.15,
-  BAT_FLIGHT_DURATION: 1.95, // Smooth orbital loop around center -> sweep across center
-  LOGO_REVEAL_START: 1.48, // Unveils cleanly right as bat passes center
-  LOGO_REVEAL_DURATION: 0.52,
-  LOGO_PULSE_START: 1.95, // Single warm accent glow pulse
-  HOLD_BEFORE_EXIT: 0.45,
-  EXIT_START: 2.52,
-  EXIT_DURATION: 0.38, // 2.52s -> 2.90s
+  BAT_PASS_START: 0.05,
+  BAT_PASS_DURATION: 1.05,
+  BAT_TRACK_FADE_OUT: 0.98,
+  ORBITAL_START: 1.08,
+  STAR_DURATION: 0.46,
+  DOT_OFFSET: 0.16,
+  DOT_DURATION: 0.4,
+  DASH_OFFSET: 0.3,
+  DASH_DURATION: 0.42,
+  SNAP_START: 1.72,
+  SNAP_DURATION: 0.28,
+  HOLD_DURATION: 0.32,
+  EXIT_DURATION: 0.7,
   REDUCED_MOTION_FADE_IN: 0.28,
   REDUCED_MOTION_HOLD: 0.26,
-  REDUCED_MOTION_FADE_OUT: 0.28, // 0.82s total (< 1s)
-  HARD_MAX_DURATION_MS: 3600,
+  REDUCED_MOTION_FADE_OUT: 0.28,
+  HARD_MAX_DURATION_MS: 3800,
 } as const;
 
 const PRELOADER_COLORS = {
-  bgStart: "#05060A",
-  bgEnd: "#0B0D14",
+  bg: "#0a0908",
   signalYellow: "#FFD60A",
-  batFill: "#080A10",
+  batFill: "#1a1714",
   logoAccent: "#c8935a",
   logoDot: "#f4efe9",
-  logoGlow: "rgba(200, 147, 90, 0.5)",
 } as const;
 
 const SESSION_STORAGE_KEY = "aster_preloader_seen";
@@ -60,6 +61,7 @@ function writeSessionFlag() {
 export default function Preloader({ onComplete }: { onComplete: () => void }) {
   const [isDismissed, setIsDismissed] = useState<boolean>(() => readSessionFlag());
   const containerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const batRef = useRef<HTMLDivElement>(null);
   const finishedRef = useRef(false);
 
@@ -93,12 +95,13 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
-        gsap.set(".preloader-logo-stage", { opacity: 0, scale: 0.98 });
-        gsap.set(".preloader-logo-glow-aura", { opacity: 0 });
+        gsap.set(".bat-loader-track-stage", { opacity: 0 });
+        gsap.set(".preloader-orbital-stage", { opacity: 0 });
+        gsap.set(".preloader-unified-brandmark", { opacity: 0, scale: 0.98 });
 
         const reducedTl = gsap.timeline({ onComplete: completeOnce });
         reducedTl
-          .to(".preloader-logo-stage", {
+          .to(".preloader-unified-brandmark", {
             opacity: 1,
             scale: 1,
             duration: PRELOADER_TIMINGS.REDUCED_MOTION_FADE_IN,
@@ -113,103 +116,148 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
         return;
       }
 
-      const tl = gsap.timeline({ onComplete: completeOnce });
-
-      gsap.set(".bat-signal-halo", { opacity: 0, scale: 0.85 });
-      gsap.set(".preloader-logo-stage", { opacity: 0, scale: 0.9 });
-      gsap.set(".preloader-logo-glow-aura", { opacity: 0, scale: 0.8 });
-
-      // Gentle mist drift + Bat-Signal ambient glow
-      tl.to(".bat-fog-1", { x: "6vw", y: "-2vh", duration: 2.8, ease: "sine.inOut" }, PRELOADER_TIMINGS.FOG_START)
-        .to(".bat-fog-2", { x: "-6vw", y: "-3vh", duration: 2.8, ease: "sine.inOut" }, PRELOADER_TIMINGS.FOG_START)
-        .to(
-          ".bat-signal-halo",
-          { opacity: 1, scale: 1, duration: 0.7, ease: "power2.out" },
-          PRELOADER_TIMINGS.HALO_FADE_IN
-        );
-
-      // Smooth bat flying around center and sweeping across center to reveal *.-
-      const flight = { t: 0 };
-      tl.to(
-        flight,
-        {
-          t: 1,
-          duration: PRELOADER_TIMINGS.BAT_FLIGHT_DURATION,
-          ease: "power1.inOut",
-          onUpdate: () => {
-            if (!batRef.current) return;
-            const pt = sampleBatOrbitPath(flight.t);
-            const edgeFade = Math.min(1, flight.t * 6, (1 - flight.t) * 6);
-            const rimGlow = Math.max(0.25, Math.min(0.95, Math.sin(flight.t * Math.PI) * 1.1));
-
-            batRef.current.style.opacity = String(edgeFade);
-            batRef.current.style.transform = `translate3d(${pt.x}vw, ${pt.y}vh, 0) scale(${pt.scale}) rotate(${pt.rotation}deg)`;
-            batRef.current.style.setProperty("--rim-opacity", rimGlow.toFixed(2));
-          },
+      const tl = gsap.timeline({
+        onComplete: () => {
+          gsap.to(containerRef.current, {
+            yPercent: -100,
+            duration: PRELOADER_TIMINGS.EXIT_DURATION,
+            ease: "power4.inOut",
+            onComplete: completeOnce,
+          });
         },
-        PRELOADER_TIMINGS.BAT_FLIGHT_START
-      );
+      });
 
-      // Reveal *.- logo smoothly as bat sweeps past center
+      // Initial states: small bat ready at left end of horizontal track; *.- glyphs hidden
+      gsap.set(".bat-loader-track-stage", { opacity: 1 });
+      gsap.set(".bat-horizontal-actor", { x: 0, opacity: 0, scale: 0.92 });
+      gsap.set(".bat-loader-line-fill", { scaleX: 0 });
+
+      gsap.set(".preloader-glyph-star", {
+        opacity: 0,
+        x: -90,
+        y: -70,
+        rotation: -280,
+        scale: 0.4,
+      });
+      gsap.set(".preloader-glyph-dot", {
+        opacity: 0,
+        x: 0,
+        y: 80,
+        scale: 0.2,
+      });
+      gsap.set(".preloader-glyph-dash", {
+        opacity: 0,
+        x: 90,
+        y: -50,
+        rotation: 45,
+        scaleX: 0.2,
+      });
+      gsap.set(".preloader-unified-brandmark", {
+        opacity: 0,
+        scale: 0.94,
+      });
+
+      // Phase 1: Small bat flies horizontally across the loading bar (left -> right)
       tl.to(
-        ".preloader-logo-stage",
+        ".bat-horizontal-actor",
         {
           opacity: 1,
           scale: 1,
-          duration: PRELOADER_TIMINGS.LOGO_REVEAL_DURATION,
-          ease: "power3.out",
+          duration: 0.18,
+          ease: "power2.out",
         },
-        PRELOADER_TIMINGS.LOGO_REVEAL_START
+        PRELOADER_TIMINGS.BAT_PASS_START
       )
         .to(
-          ".preloader-logo-glow-aura",
+          ".bat-horizontal-actor",
           {
-            opacity: 0.85,
-            scale: 1.12,
-            duration: 0.25,
-            ease: "power2.out",
-          },
-          PRELOADER_TIMINGS.LOGO_PULSE_START
-        )
-        .to(
-          ".preloader-logo-glow-aura",
-          {
-            opacity: 0.2,
-            scale: 1,
-            duration: 0.35,
+            x: () => Math.max(120, (trackRef.current?.clientWidth ?? 280) - (batRef.current?.clientWidth ?? 54)),
+            duration: PRELOADER_TIMINGS.BAT_PASS_DURATION,
             ease: "power2.inOut",
           },
-          PRELOADER_TIMINGS.LOGO_PULSE_START + 0.25
+          PRELOADER_TIMINGS.BAT_PASS_START
         )
         .to(
-          ".bat-signal-halo",
+          ".bat-loader-line-fill",
+          {
+            scaleX: 1,
+            duration: PRELOADER_TIMINGS.BAT_PASS_DURATION,
+            ease: "power2.inOut",
+          },
+          PRELOADER_TIMINGS.BAT_PASS_START
+        )
+        .to(
+          ".bat-loader-track-stage",
           {
             opacity: 0,
-            duration: 0.45,
-            ease: "power2.inOut",
+            y: -10,
+            duration: 0.24,
+            ease: "power2.in",
           },
-          PRELOADER_TIMINGS.LOGO_PULSE_START + 0.15
+          PRELOADER_TIMINGS.BAT_TRACK_FADE_OUT
         );
 
-      // Exit cleanly with slight logo scale
+      // Phase 2: Classic orbital *.- reveal & magnetic snap
       tl.to(
-        ".preloader-logo-stage",
+        ".preloader-glyph-star",
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          rotation: 0,
+          scale: 1,
+          duration: PRELOADER_TIMINGS.STAR_DURATION,
+          ease: "power3.out",
+        },
+        PRELOADER_TIMINGS.ORBITAL_START
+      )
+        .to(
+          ".preloader-glyph-dot",
+          {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration: PRELOADER_TIMINGS.DOT_DURATION,
+            ease: "back.out(2)",
+          },
+          PRELOADER_TIMINGS.ORBITAL_START + PRELOADER_TIMINGS.DOT_OFFSET
+        )
+        .to(
+          ".preloader-glyph-dash",
+          {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            rotation: 0,
+            scaleX: 1,
+            duration: PRELOADER_TIMINGS.DASH_DURATION,
+            ease: "power3.out",
+          },
+          PRELOADER_TIMINGS.ORBITAL_START + PRELOADER_TIMINGS.DASH_OFFSET
+        );
+
+      tl.to(
+        ".preloader-orbital-stage",
         {
           opacity: 0,
-          scale: 1.05,
-          duration: PRELOADER_TIMINGS.EXIT_DURATION,
+          scale: 0.96,
+          duration: 0.2,
           ease: "power2.in",
         },
-        PRELOADER_TIMINGS.EXIT_START
+        PRELOADER_TIMINGS.SNAP_START
       ).to(
-        containerRef.current,
+        ".preloader-unified-brandmark",
         {
-          opacity: 0,
-          duration: PRELOADER_TIMINGS.EXIT_DURATION,
-          ease: "power2.inOut",
+          opacity: 1,
+          scale: 1,
+          duration: PRELOADER_TIMINGS.SNAP_DURATION,
+          ease: "back.out(1.8)",
         },
-        PRELOADER_TIMINGS.EXIT_START
+        PRELOADER_TIMINGS.SNAP_START + 0.06
       );
+
+      tl.to({}, { duration: PRELOADER_TIMINGS.HOLD_DURATION });
 
       const handleSkip = () => {
         tl.progress(1);
@@ -234,48 +282,44 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
 
   if (isDismissed) return null;
 
-  const overlayVars = {
-    "--preloader-bg-start": PRELOADER_COLORS.bgStart,
-    "--preloader-bg-end": PRELOADER_COLORS.bgEnd,
-  } as CSSProperties;
-
   return (
     <div
       ref={containerRef}
       className="preloader-overlay"
-      style={overlayVars}
+      style={{ backgroundColor: PRELOADER_COLORS.bg } as CSSProperties}
       role="status"
       aria-label="Loading"
     >
-      <div className="preloader-overlay-content">
-        <BatSignal />
-
-        <div className="bat-flight-layer" aria-hidden="true">
-          <div ref={batRef} className="bat-actor">
-            <BatSVG
-              size="100%"
-              flapSpeed={0.42}
-              rimLight={0.6}
-              fillColor={PRELOADER_COLORS.batFill}
-              rimColor={PRELOADER_COLORS.signalYellow}
-            />
+      <div className="preloader-stage-center">
+        {/* Phase 1: Small bat flying horizontally as preloader loading */}
+        <div className="bat-loader-track-stage" aria-hidden="true">
+          <div ref={trackRef} className="bat-horizontal-flight">
+            <div ref={batRef} className="bat-horizontal-actor">
+              <BatSVG
+                size="100%"
+                flapSpeed={0.34}
+                rimLight={0.8}
+                fillColor={PRELOADER_COLORS.batFill}
+                rimColor={PRELOADER_COLORS.signalYellow}
+              />
+            </div>
+          </div>
+          <div className="bat-loader-line-track">
+            <div className="bat-loader-line-fill" />
           </div>
         </div>
 
-        {/* Preserved *.- Brandmark */}
-        <div className="preloader-logo-stage">
-          <div
-            className="preloader-logo-glow-aura"
-            style={{
-              background: `radial-gradient(circle, ${PRELOADER_COLORS.logoGlow} 0%, transparent 72%)`,
-            }}
-            aria-hidden="true"
-          />
-          <div className="preloader-logo-brandmark">
-            <span className="brandmark-char" style={{ color: PRELOADER_COLORS.logoAccent }}>*</span>
-            <span className="brandmark-char" style={{ color: PRELOADER_COLORS.logoDot }}>.</span>
-            <span className="brandmark-char" style={{ color: PRELOADER_COLORS.logoAccent }}>-</span>
-          </div>
+        {/* Phase 2: Classic orbital *.- reveal */}
+        <div className="preloader-orbital-stage" aria-hidden="true">
+          <span className="preloader-flying-glyph preloader-glyph-star">*</span>
+          <span className="preloader-flying-glyph preloader-glyph-dot">.</span>
+          <span className="preloader-flying-glyph preloader-glyph-dash">-</span>
+        </div>
+
+        <div className="preloader-unified-brandmark">
+          <span className="brandmark-char star">*</span>
+          <span className="brandmark-char dot">.</span>
+          <span className="brandmark-char dash">-</span>
         </div>
       </div>
     </div>
