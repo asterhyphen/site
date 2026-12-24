@@ -44,8 +44,7 @@ export default function ProjectsPage() {
   return (
     <div ref={containerRef} className="projects-page-container">
       <section className="projects-hero-header">
-        <div className="section-eyebrow" aria-hidden="true">[Batcave]</div>
-        <h1 className="projects-page-title">My Projects</h1>
+        <h1 className="projects-page-title">[Batcave]</h1>
         <p className="projects-hero-subtitle" aria-hidden="true">
           A collection of apps, developer utilities, and college builds.
         </p>
