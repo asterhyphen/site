@@ -1,0 +1,192 @@
+/* ==========================================================================
+   SIMPLE BATMAN CINEMATIC PRELOADER (*.- BRANDMARK)
+   Strict transform + opacity animations, responsive viewport scaling
+   ========================================================================== */
+.preloader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 55%,
+    var(--preloader-bg-end, #0B0D14) 0%,
+    var(--preloader-bg-start, #05060A) 75%
+  );
+  touch-action: none;
+  overscroll-behavior: none;
+  cursor: pointer;
+  will-change: opacity;
+}
+
+.preloader-overlay-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Subtle Atmospheric Backdrop */
+.bat-signal-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bat-fog {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.bat-fog-1 {
+  width: 70vw;
+  height: 50vh;
+  left: -14vw;
+  top: 10vh;
+  background: radial-gradient(circle, rgba(165, 178, 204, 0.06) 0%, transparent 72%);
+  filter: blur(48px);
+}
+
+.bat-fog-2 {
+  width: 65vw;
+  height: 50vh;
+  right: -12vw;
+  bottom: 0;
+  background: radial-gradient(circle, rgba(255, 214, 10, 0.04) 0%, transparent 72%);
+  filter: blur(54px);
+}
+
+.bat-signal-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(220px, 44vw, 460px);
+  height: clamp(220px, 44vw, 460px);
+  transform: translate3d(-50%, -50%, 0);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 10, 0.1) 0%,
+    rgba(255, 214, 10, 0.03) 45%,
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Single Smooth Bat */
+.bat-flight-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bat-actor {
+  position: absolute;
+  width: clamp(110px, 20vw, 200px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.bat-svg {
+  display: block;
+  overflow: visible;
+}
+
+.bat-wing-left {
+  transform-box: view-box;
+  transform-origin: 110px 56px;
+}
+
+.bat-wing-right {
+  transform-box: view-box;
+  transform-origin: 130px 56px;
+}
+
+.bat-svg.is-flapping .bat-wing-left {
+  animation: bat-flap-left var(--flap-speed, 0.42s) ease-in-out infinite;
+}
+
+.bat-svg.is-flapping .bat-wing-right {
+  animation: bat-flap-right var(--flap-speed, 0.42s) ease-in-out infinite;
+}
+
+.bat-rim-edge {
+  opacity: var(--rim-opacity, 0.6);
+  filter: drop-shadow(0 0 5px rgba(255, 214, 10, 0.45));
+}
+
+@keyframes bat-flap-left {
+  0%,
+  100% {
+    transform: rotate(14deg) scaleY(0.86);
+  }
+  50% {
+    transform: rotate(-22deg) scaleY(1.05);
+  }
+}
+
+@keyframes bat-flap-right {
+  0%,
+  100% {
+    transform: rotate(-14deg) scaleY(0.86);
+  }
+  50% {
+    transform: rotate(22deg) scaleY(1.05);
+  }
+}
+
+/* *.- Brandmark Logo Reveal */
+.preloader-logo-stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.preloader-logo-glow-aura {
+  position: absolute;
+  width: clamp(140px, 30vw, 220px);
+  height: clamp(64px, 12vw, 90px);
+  border-radius: 50%;
+  filter: blur(22px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.preloader-logo-brandmark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.brandmark-char {
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 9vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bat-svg.is-flapping .bat-wing-left,
+  .bat-svg.is-flapping .bat-wing-right {
+    animation: none;
+  }
+}

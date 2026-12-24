@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import Preloader from "./Preloader";
+import Preloader from "../../features/preloader/Preloader";
 import SpiralBackground from "./SpiralBackground";
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -10,17 +10,21 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [hasLoaded, setHasLoaded] = useState(false);
   const isMenuOpen = menuOpenPath === location.pathname;
 
+  const handlePreloaderComplete = useCallback(() => {
+    setHasLoaded(true);
+  }, []);
+
   useEffect(() => {
-    document.body.style.overflow = isMenuOpen ? "hidden" : "";
+    document.body.style.overflow = isMenuOpen || !hasLoaded ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isMenuOpen]);
+  }, [isMenuOpen, hasLoaded]);
 
   return (
     <div className="app-shell">
       <SpiralBackground />
-      <Preloader onComplete={() => setHasLoaded(true)} />
+      {!hasLoaded && <Preloader onComplete={handlePreloaderComplete} />}
 
       <header className="site-header">
         <div className="header-inner">
